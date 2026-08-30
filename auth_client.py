@@ -13,7 +13,8 @@ class SessionClient:
 
     def profile(self, user_id):
         token = self.store.get(user_id)
-        response = self.http.get(f'{self.base_url}/users/{quote(user_id, safe="")}', headers={'Authorization': f'Bearer {token}'})
+        # User ids may contain a slash when imported from legacy accounts.
+        response = self.http.get(f'{self.base_url}/users/{quote(user_id, safe="/")}', headers={'Authorization': f'Bearer {token}'})
         if response.status_code == 401:
             token = self._refresh(user_id)
             response = self.http.get(f'{self.base_url}/users/{quote(user_id, safe="")}', headers={'Authorization': f'Bearer {token}'})

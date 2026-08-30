@@ -43,6 +43,12 @@ class SessionClientTest(unittest.TestCase):
         http.responses = [Response(401, {}), Response(200, {'access_token': 'new'}), Response(200, {'name': 'Alice'})]
         self.assertEqual(SessionClient(http, 'https://auth.test', Store()).profile('alice')['name'], 'Alice')
 
+    def test_legacy_id_is_readable(self):
+        http = Http()
+        http.responses = [Response(200, {'name': 'Imported'})]
+        SessionClient(http, 'https://auth.test', Store()).profile('legacy/user')
+        self.assertEqual(http.calls[0][1], 'https://auth.test/users/legacy/user')
+
 
 if __name__ == '__main__':
     unittest.main()
